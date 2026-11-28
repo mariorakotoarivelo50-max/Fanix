@@ -1,4 +1,4 @@
-name: Build FaniX APK
+name: Build FaniX APK v2
 on:
   push:
     branches: [main]
@@ -10,8 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Décompresser le projet
-        run: unzip -o fanix.zip -d project
+        with:
+          fetch-depth: 0
+      - name: Décompresser le zip le plus récent
+        run: |
+          Z=$(git log -1 --name-only --pretty=format: --diff-filter=AM -- '*.zip' | grep -m1 '\.zip$')
+          echo "Projet : $Z"
+          unzip -o "$Z" -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,6 +33,6 @@ jobs:
           path: project/app/build/outputs/apk/debug/app-debug.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: FaniX v${{ github.run_number }}
+          tag_name: build-${{ github.run_id }}
+          name: FaniX APK #${{ github.run_number }}
           files: project/app/build/outputs/apk/debug/app-debug.apk
